@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#E4E6E1">
+<title>Fit Thommy</title>
+<style>
+  :root {
+    --bg: #E4E6E1;
+    --card: #F6F6F2;
+    --ink: #17191A;
+    --muted: #666B66;
+    --line: #C9CCC5;
+    --accent: #2F4BFF;
+    --accent-ink: #FFFFFF;
+    --bad: #B3261E;
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); -webkit-text-size-adjust: 100%; }
+  body { min-height: 100vh; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  main { max-width: 640px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1, h2, h3 { margin: 0; line-height: 1.05; letter-spacing: -0.03em; }
+  h1 { font-size: 3.2rem; font-weight: 900; }
+  h2 { font-size: 1.5rem; font-weight: 800; }
+  h3 { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.01em; margin-bottom: 10px; }
+  p { margin: 0; }
+  .muted { color: var(--muted); }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 22px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+  label { display: block; font-size: .9rem; font-weight: 600; margin: 14px 0 6px; }
+  input[type=text], input[type=email], input[type=password], input[type=date], select {
+    width: 100%; font: inherit; font-size: 1rem; padding: 13px 12px; color: var(--ink);
+    background: #fff; border: 1.5px solid var(--line); border-radius: 8px;
+  }
+  input:focus, select:focus, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+  button { font: inherit; font-weight: 800; cursor: pointer; border: 0; border-radius: 8px; padding: 14px 18px; background: var(--accent); color: var(--accent-ink); width: 100%; margin-top: 18px; font-size: 1rem; }
+  button:disabled { opacity: .55; }
+  button.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--ink); width: auto; margin: 0; padding: 8px 14px; font-size: .9rem; }
+  .err { color: var(--bad); font-weight: 600; margin-top: 12px; min-height: 1.2em; }
+  .ok { color: #1E6B34; font-weight: 600; margin-top: 12px; min-height: 1.2em; }
+  .check { display: flex; gap: 12px; align-items: flex-start; font-weight: 500; margin-top: 16px; }
+  .check input { width: 22px; height: 22px; margin-top: 2px; flex: none; accent-color: var(--accent); }
+
+  /* Eingabe: die große Zahl ist das Zentrum */
+  .weigh { display: flex; align-items: baseline; gap: 10px; }
+  .weigh input { font-size: 3.4rem; font-weight: 900; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; width: 100%; padding: 8px 12px; border-radius: 8px; }
+  .weigh span { font-size: 1.6rem; font-weight: 800; }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .stat b { display: block; font-size: 1.55rem; font-weight: 900; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .stat small { color: var(--muted); font-size: .8rem; }
+  .chartbox { position: relative; height: 260px; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 9px 4px; border-bottom: 1px solid var(--line); font-size: .95rem; }
+  th { font-size: .8rem; color: var(--muted); font-weight: 600; }
+  td.r, th.r { text-align: right; }
+  .down { color: #1E6B34; font-weight: 700; }
+  .up { color: var(--bad); font-weight: 700; }
+  .tablewrap { overflow-x: auto; }
+  .brand { font-weight: 900; letter-spacing: -0.03em; font-size: 1.15rem; }
+</style>
+</head>
+<body>
+<main>
+
+  <!-- Login -->
+  <section id="v-login" hidden>
+    <div style="margin: 40px 0 28px">
+      <h1>Fit<br>Thommy</h1>
+      <p class="muted" style="margin-top:12px">Dein Coaching-Zugang.</p>
+    </div>
+    <form id="f-login" class="card">
+      <label for="email">E-Mail</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="pw">Passwort</label>
+      <input id="pw" type="password" autocomplete="current-password" required>
+      <button type="submit">Einloggen</button>
+      <p id="login-err" class="err" role="alert"></p>
+    </form>
+  </section>
+
+  <!-- Erster Login: Name + Einwilligung -->
+  <section id="v-onboard" hidden>
+    <div style="margin: 24px 0 20px"><h2>Bevor es losgeht</h2></div>
+    <form id="f-onboard" class="card">
+      <label for="ob-name">Dein Vorname</label>
+      <input id="ob-name" type="text" autocomplete="given-name" required>
+      <label class="check" for="ob-consent">
+        <input id="ob-consent" type="checkbox" required>
+        <span>Ich willige ein, dass mein Coach meine Gesundheitsdaten (zum Beispiel Gewicht und Körpermaße) in dieser App verarbeitet. Ich kann das jederzeit widerrufen.</span>
+      </label>
+      <button type="submit">Weiter</button>
+      <p id="ob-err" class="err" role="alert"></p>
+    </form>
+    <button class="ghost logout" type="button">Abbrechen</button>
+  </section>
+
+  <!-- Klient -->
+  <section id="v-client" hidden>
+    <div class="top">
+      <span class="brand">Fit Thommy</span>
+      <button class="ghost logout" type="button">Ausloggen</button>
+    </div>
+    <h2 id="c-hello" style="margin-bottom:16px"></h2>
+    <form id="f-weight" class="card">
+      <h3>Gewicht eintragen</h3>
+      <div class="weigh">
+        <input id="w-kg" type="text" inputmode="decimal" placeholder="0,0" autocomplete="off" aria-label="Gewicht in Kilogramm">
+        <span>kg</span>
+      </div>
+      <label for="w-day">Datum</label>
+      <input id="w-day" type="date" required>
+      <button type="submit">Speichern</button>
+      <p id="w-msg" role="status"></p>
+    </form>
+    <div id="client-data"></div>
+  </section>
+
+  <!-- Coach -->
+  <section id="v-coach" hidden>
+    <div class="top">
+      <span class="brand">Fit Thommy · Coach</span>
+      <button class="ghost logout" type="button">Ausloggen</button>
+    </div>
+    <div class="card">
+      <label for="client-select" style="margin-top:0">Klient</label>
+      <select id="client-select"></select>
+    </div>
+    <div id="coach-data"></div>
+  </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+const SUPABASE_URL = 'https://rnfydribtwgysmhmittt.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_-xY2JpBC35tMMS6lYQOO_g_fT0ZNL8O';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate = s => new Date(s + 'T00:00:00').toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit' });
+const fmtKg = n => Number(n).toFixed(1).replace('.', ',');
+const fmtDelta = n => (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(n).toFixed(1).replace('.', ',');
+const todayStr = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const mondayOf = s => { const d = new Date(s + 'T00:00:00'); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+
+let me = null;
+const charts = {};
+
+function show(id) {
+  ['v-login', 'v-onboard', 'v-client', 'v-coach'].forEach(v => { $('#' + v).hidden = (v !== id); });
+}
+
+async function start() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { show('v-login'); return; }
+  const { data, error } = await sb.from('profiles').select('*').eq('id', session.user.id).single();
+  if (error || !data) { await sb.auth.signOut(); show('v-login'); return; }
+  me = data;
+  if (me.role === 'coach') { show('v-coach'); loadCoach(); }
+  else if (!me.consent_at) { show('v-onboard'); $('#ob-name').value = me.full_name || ''; }
+  else { show('v-client'); $('#c-hello').textContent = me.full_name ? 'Hi ' + me.full_name + '.' : 'Hi.'; $('#w-day').value = todayStr(); $('#w-day').max = todayStr(); loadClient(); }
+}
+
+/* Login / Logout */
+$('#f-login').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = e.submitter; btn.disabled = true; $('#login-err').textContent = '';
+  const { error } = await sb.auth.signInWithPassword({ email: $('#email').value.trim(), password: $('#pw').value });
+  btn.disabled = false;
+  if (error) { $('#login-err').textContent = 'Login fehlgeschlagen. Prüfe E-Mail und Passwort.'; return; }
+  $('#pw').value = '';
+  start();
+});
+document.querySelectorAll('.logout').forEach(b => b.addEventListener('click', async () => {
+  await sb.auth.signOut(); me = null; show('v-login');
+}));
+
+/* Einwilligung */
+$('#f-onboard').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('#ob-name').value.trim();
+  if (!name || !$('#ob-consent').checked) return;
+  const { error } = await sb.from('profiles').update({ full_name: name, consent_at: new Date().toISOString() }).eq('id', me.id);
+  if (error) { $('#ob-err').textContent = 'Speichern fehlgeschlagen. Versuch es nochmal.'; return; }
+  start();
+});
+
+/* Gewicht eintragen */
+$('#f-weight').addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = $('#w-msg');
+  const kg = parseFloat($('#w-kg').value.replace(',', '.'));
+  const day = $('#w-day').value;
+  if (!(kg >= 20 && kg <= 400) || !day) { msg.className = 'err'; msg.textContent = 'Bitte ein gültiges Gewicht eintragen.'; return; }
+  const btn = e.submitter; btn.disabled = true;
+  const { error } = await sb.from('weights').upsert({ client_id: me.id, day, kg }, { onConflict: 'client_id,day' });
+  btn.disabled = false;
+  if (error) { msg.className = 'err'; msg.textContent = 'Speichern fehlgeschlagen. Versuch es nochmal.'; return; }
+  msg.className = 'ok'; msg.textContent = 'Gespeichert.';
+  $('#w-kg').value = '';
+  loadClient();
+});
+
+async function fetchWeights(clientId) {
+  const { data, error } = await sb.from('weights').select('day,kg').eq('client_id', clientId).order('day', { ascending: true });
+  return error ? null : data;
+}
+async function loadClient() {
+  const rows = await fetchWeights(me.id);
+  renderWeights($('#client-data'), rows, 'client');
+}
+
+/* Coach */
+async function loadCoach() {
+  const sel = $('#client-select');
+  const { data, error } = await sb.from('profiles').select('id,full_name').eq('role', 'client').order('full_name');
+  if (error) { $('#coach-data').innerHTML = '<p class="err">Klienten konnten nicht geladen werden.</p>'; return; }
+  if (!data.length) {
+    sel.innerHTML = '';
+    $('#coach-data').innerHTML = '<div class="card"><p>Noch keine Klienten. Lege sie in Supabase an: Authentication, Users, Add user.</p></div>';
+    return;
+  }
+  sel.innerHTML = data.map(c => `<option value="${esc(c.id)}">${esc(c.full_name || 'Ohne Namen (' + c.id.slice(0, 6) + ')')}</option>`).join('');
+  loadCoachClient();
+}
+async function loadCoachClient() {
+  const rows = await fetchWeights($('#client-select').value);
+  renderWeights($('#coach-data'), rows, 'coach');
+}
+$('#client-select').addEventListener('change', loadCoachClient);
+
+/* Auswertung: Kennzahlen, Chart, Wochenschnitt, Liste */
+function renderWeights(el, rows, key) {
+  if (rows === null) { el.innerHTML = '<p class="err">Daten konnten nicht geladen werden.</p>'; return; }
+  if (!rows.length) { el.innerHTML = '<div class="card"><p>Noch keine Einträge.</p></div>'; return; }
+
+  const last = rows[rows.length - 1], first = rows[0];
+  const lastN = rows.slice(-7);
+  const avg7 = lastN.reduce((a, r) => a + Number(r.kg), 0) / lastN.length;
+  const total = Number(last.kg) - Number(first.kg);
+
+  const weeks = {};
+  rows.forEach(r => { const k = mondayOf(r.day); (weeks[k] = weeks[k] || []).push(Number(r.kg)); });
+  const weekKeys = Object.keys(weeks).sort();
+  const weekAvg = weekKeys.map(k => weeks[k].reduce((a, b) => a + b, 0) / weeks[k].length);
+  const weekRows = weekKeys.map((k, i) => ({ k, avg: weekAvg[i], n: weeks[k].length, delta: i ? weekAvg[i] - weekAvg[i - 1] : null })).reverse().slice(0, 12);
+
+  const cls = d => d < 0 ? 'down' : d > 0 ? 'up' : '';
+
+  el.innerHTML = `
+    <div class="stats">
+      <div class="stat"><b>${fmtKg(last.kg)}</b><small>Zuletzt, ${fmtDate(last.day)}</small></div>
+      <div class="stat"><b>${fmtKg(avg7)}</b><small>Ø letzte ${lastN.length} Einträge</small></div>
+      <div class="stat"><b class="${cls(total)}">${fmtDelta(total)}</b><small>Seit Start (kg)</small></div>
+    </div>
+    <div class="card"><h3>Verlauf</h3><div class="chartbox"><canvas id="chart-${key}"></canvas></div></div>
+    <div class="card"><h3>Wochenschnitt</h3><div class="tablewrap"><table>
+      <thead><tr><th>Woche ab</th><th class="r">Ø kg</th><th class="r">Δ Vorwoche</th><th class="r">Einträge</th></tr></thead>
+      <tbody>${weekRows.map(w => `<tr><td>${fmtDate(w.k)}</td><td class="r">${fmtKg(w.avg)}</td><td class="r ${w.delta === null ? '' : cls(w.delta)}">${w.delta === null ? '–' : fmtDelta(w.delta)}</td><td class="r">${w.n}</td></tr>`).join('')}</tbody>
+    </table></div></div>
+    <div class="card"><h3>Alle Einträge</h3><div class="tablewrap"><table>
+      <thead><tr><th>Datum</th><th class="r">kg</th></tr></thead>
+      <tbody>${rows.slice().reverse().slice(0, 60).map(r => `<tr><td>${fmtDate(r.day)}</td><td class="r">${fmtKg(r.kg)}</td></tr>`).join('')}</tbody>
+    </table></div></div>`;
+
+  const smooth = rows.map((r, i) => {
+    const w = rows.slice(Math.max(0, i - 6), i + 1);
+    return +(w.reduce((a, x) => a + Number(x.kg), 0) / w.length).toFixed(2);
+  });
+  if (charts[key]) charts[key].destroy();
+  charts[key] = new Chart($('#chart-' + key), {
+    type: 'line',
+    data: {
+      labels: rows.map(r => fmtDate(r.day)),
+      datasets: [
+        { label: 'Tagesgewicht', data: rows.map(r => Number(r.kg)), borderColor: '#2F4BFF', backgroundColor: '#2F4BFF', borderWidth: 2, pointRadius: 3, tension: 0.2 },
+        { label: 'Ø 7 Einträge', data: smooth, borderColor: '#17191A', borderWidth: 2.5, pointRadius: 0, tension: 0.35 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, color: '#17191A' } } },
+      scales: {
+        x: { ticks: { color: '#666B66', maxTicksLimit: 6 }, grid: { display: false } },
+        y: { ticks: { color: '#666B66' }, grid: { color: 'rgba(0,0,0,.08)' } }
+      }
+    }
+  });
+}
+
+start();
+</script>
+</body>
+</html>
